@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<div style="display: none;">
+Welcome to Betterthanchess.com - the future of chess online. Betterthanchess brings you something you haven't seen before: 3D real-time chess straight from of your browser. Enjoy free chess online with no account required. Online game with a friend: You can play an online game with a friend easily. First select a time control from the list. Next, send your friend the unique link to play. Anyone you share this link with will be queued up and you can play internet chess with them too. Online chess with an opponent: If that doesn't work for you, you can always challenge a player who's also looking for a chess game. Matches are set up based on availability and rank. Your rank represents your skill level. You will always be paired with someone matching your skill level roughly. Online game with a user: If you're willing to setup an account you can challenge your friends more easily once you add them. You can also see when they're online. Simply invite them to a game with a single click.
+Against the computer: If you're looking for something different the computer might be right for you. It includes a difficultly slider - and unlike other chess websites this one has the whole skill level spectrum. Play the stupidest computer opponent to the hardest. The online chess engine is written in pure JavaScript and is executed on your machine. 3D internet chess against the computer, who knew? 1-2 players: If you're looking to play against yourself or perhaps someone at the same computer the 1-2 players option is right for you.
+Spectate: Betterthanchess.com let's you spectate other players via a clean interface. You can spectate your friends or top matches. Or if you're bored, you might just learn a thing or two. Analysis: After you're finished playing chess you can always analyze your games. It will show you where you could have done better. Each move recommendation is shown to you as a brilliant 3d arrow! Several recommended moves are given for each player every for every turn. The analysis and recommendations will always be free. No accounts: Most features on the site are completely free and require absolutely no account to access. Play chess online anonymous or as a guest. Chat: The site also features a standard chat system, private messages to friends are quick and easy.
+Customization: Play chess online the way you want, most everything is fully customizable. The game has many themes to choose from. Environments change the lighting and sky-box of the scene. Chess pieces and the board can be customized as well. You can even adjust the game's GUI to your liking. Accounts: Creating an account lets you upload your own profile picture, and grants you access to extra features like the friend system. Statistics: Once you have an account your statistics can be recorded. Track your progress. Improve your game. Miscellaneous: Other features include a standard chess score-sheet. You can also save games you've played by downloading the PNG file after your match. There is even a 2D mode available. Share your matches with others with the share functionality Visuals: 3D chess online has never been more beautiful. Special effects like bloom, shadows and reflections are available. Questions, bugs, suggestions, ect? Email us at: support@betterthanchess.com
+</div>
+<head>
+<title>Play 3D Chess Online | Chess Game | Chess Online</title>
+<meta property="og:image" content="http://www.betterthanchess.com/data/reddit.png">
+<meta name="Keywords" content="play 3d chess online, chess game, chess online, chess against the computer">
+<meta name="Description" content="Play incredible 3D chess online. No account required. Play a chess game against the computer, friend or opponent from around the world. Play chess online now!">
+<meta content="text/html;charset=utf-8" http-equiv="Content-Type">
+<meta content="utf-8" http-equiv="encoding">
+<meta name="language" content="English">
+<meta name=viewport id="viewport" content="width=760, initial-scale=1.0, minimum-scale=1.0">
+<style type="text/css">
+body, html {
+width: 100%;
+height: 100%;
+margin: 0;
+padding: 0;
+overflow: hidden;
+}
+</style>
+<script id="gui-fs" type="x-shader/x-fragment">
+precision mediump float;
+uniform sampler2D sam1;
+uniform float alpha;
+uniform vec3 DIFFUSE;
+varying vec2 uv;
+void main(void) {
+gl_FragColor = texture2D(sam1, uv);
+gl_FragColor.xyz *= DIFFUSE;
+gl_FragColor.w *= alpha;
+}
+</script>
+<script id="gui-vs" type="x-shader/x-vertex">
+attribute vec3 a_pos;
+attribute vec2 a_tc;
+uniform vec2 win_dem;
+uniform vec2 offset;
+varying vec2 uv;
+void main(void) {
+gl_Position = vec4(((a_pos.x + offset.x) * win_dem.x) - 1.0, ((-a_pos.y * win_dem.y) + (2.0 - offset.y * win_dem.y)) - 1.0, 0.0, 1.0);
+uv = a_tc;
+}
+</script>
+<script id="vsm_blur3h-fs" type="x-shader/x-fragment">
+precision mediump float;
+uniform sampler2D sam1;
+uniform float texel;
+varying vec2 uv;
+void main(void) {
+vec4 color = vec4(0.0,0.0,0.0,1.0);
+color.rg += texture2D(sam1, uv + vec2(-texel,0.0)).rg * 0.27901;
+color.rg += texture2D(sam1, uv).rg * 0.44198;
+color.rg += texture2D(sam1, uv + vec2(texel,0.0)).rg * 0.27901;
+color.b = texture2D(sam1, uv + vec2(-texel,0.0)).b;
+color.b = max(color.b, texture2D(sam1, uv).b);
+color.b = max(color.b, texture2D(sam1, uv + vec2(texel,0.0)).b);
+gl_FragColor = color;
+}
+</script>
+<script id="vsm_blur3v-fs" type="x-shader/x-fragment">
+precision mediump float;
+uniform sampler2D sam1;
+uniform float texel;
+varying vec2 uv;
+void main(void) {
+vec4 color = vec4(0.0,0.0,0.0,1.0);
+color.rg += texture2D(sam1, uv + vec2(0.0,-texel)).rg * 0.27901;
+color.rg += texture2D(sam1, uv).rg * 0.44198;
+color.rg += texture2D(sam1, uv + vec2(0.0,texel)).rg * 0.27901;
+color.b = texture2D(sam1, uv + vec2(0.0,-texel)).b;
+color.b = max(color.b, texture2D(sam1, uv + vec2(0.0,0.0)).b);
+color.b = max(color.b, texture2D(sam1, uv + vec2(0.0,texel)).b);
+gl_FragColor = color;
+}
+</script>
+<script id="blur5h-fs" type="x-shader/x-fragment">
+precision mediump float;
+uniform sampler2D sam1;
+uniform float texel;
+varying vec2 uv;
+void main(void) {
+vec4 color = vec4(0,0,0,1);
+color.rgb += texture2D(sam1, uv + vec2(-texel*2.0,0)).rgb * 0.0625;
+color.rgb += texture2D(sam1, uv + vec2(-texel,0)).rgb * 0.25;
+color.rgb += texture2D(sam1, uv + vec2(0,0)).rgb * 0.375;
+color.rgb += texture2D(sam1, uv + vec2(texel,0)).rgb * 0.25;
+color.rgb += texture2D(sam1, uv + vec2(texel*2.0,0)).rgb * 0.0625;
+gl_FragColor = color;
+}
+</script>
+<script id="blur5v-fs" type="x-shader/x-fragment">
+precision mediump float;
+uniform sampler2D sam1;
+uniform float texel;
+varying vec2 uv;
+void main(void) {
+vec4 color = vec4(0,0,0,1);
+color.rgb += texture2D(sam1, uv + vec2(0,-texel*2.0)).rgb * 0.0625;
+color.rgb += texture2D(sam1, uv + vec2(0,-texel)).rgb * 0.25;
+color.rgb += texture2D(sam1, uv + vec2(0,0)).rgb * 0.375;
+color.rgb += texture2D(sam1, uv + vec2(0,texel)).rgb * 0.25;
+color.rgb += texture2D(sam1, uv + vec2(0,texel*2.0)).rgb * 0.0625;
+gl_FragColor = color;
+}
+</script>
+<script id="blur13h-fs" type="x-shader/x-fragment">
+precision mediump float;
+uniform sampler2D sam1;
+uniform float texel;
+varying vec2 uv;
+void main(void) {
+vec4 color = vec4(0,0,0,1);
+color.rgb += texture2D(sam1, uv + vec2(-texel*6.0,0.0)).rgb * 0.002216;
+color.rgb += texture2D(sam1, uv + vec2(-texel*5.0,0.0)).rgb * 0.008764;
+color.rgb += texture2D(sam1, uv + vec2(-texel*4.0,0.0)).rgb * 0.026995;
+color.rgb += texture2D(sam1, uv + vec2(-texel*3.0,0.0)).rgb * 0.064759;
+color.rgb += texture2D(sam1, uv + vec2(-texel*2.0,0.0)).rgb * 0.120985;
+color.rgb += texture2D(sam1, uv + vec2(-texel*1.0,0.0)).rgb * 0.176033;
+color.rgb += texture2D(sam1, uv + vec2(0.0,0.0)).rgb * 0.199471;
+color.rgb += texture2D(sam1, uv + vec2(texel*1.0,0.0)).rgb * 0.176033;
+color.rgb += texture2D(sam1, uv + vec2(texel*2.0,0.0)).rgb * 0.120985;
+color.rgb += texture2D(sam1, uv + vec2(texel*3.0,0.0)).rgb * 0.064759;
+color.rgb += texture2D(sam1, uv + vec2(texel*4.0,0.0)).rgb * 0.026995;
+color.rgb += texture2D(sam1, uv + vec2(texel*5.0,0.0)).rgb * 0.008764;
+color.rgb += texture2D(sam1, uv + vec2(texel*6.0,0.0)).rgb * 0.002216;
+gl_FragColor = color;
+}
+</script>
+<script id="blur13v-fs" type="x-shader/x-fragment">
+precision mediump float;
+uniform sampler2D sam1;
+uniform float texel;
+varying vec2 uv;
+void main(void) {
+vec4 color = vec4(0,0,0,1);
+color.rgb += texture2D(sam1, uv + vec2(0.0,-texel*6.0)).rgb * 0.002216;
+color.rgb += texture2D(sam1, uv + vec2(0.0,-texel*5.0)).rgb * 0.008764;
+color.rgb += texture2D(sam1, uv + vec2(0.0,-texel*4.0)).rgb * 0.026995;
+color.rgb += texture2D(sam1, uv + vec2(0.0,-texel*3.0)).rgb * 0.064759;
+color.rgb += texture2D(sam1, uv + vec2(0.0,-texel*2.0)).rgb * 0.120985;
+color.rgb += texture2D(sam1, uv + vec2(0.0,-texel*1.0)).rgb * 0.176033;
+color.rgb += texture2D(sam1, uv + vec2(0.0,0.0)).rgb * 0.199471;
+color.rgb += texture2D(sam1, uv + vec2(0.0,texel*1.0)).rgb * 0.176033;
+color.rgb += texture2D(sam1, uv + vec2(0.0,texel*2.0)).rgb * 0.120985;
+color.rgb += texture2D(sam1, uv + vec2(0.0,texel*3.0)).rgb * 0.064759;
+color.rgb += texture2D(sam1, uv + vec2(0.0,texel*4.0)).rgb * 0.026995;
+color.rgb += texture2D(sam1, uv + vec2(0.0,texel*5.0)).rgb * 0.008764;
+color.rgb += texture2D(sam1, uv + vec2(0.0,texel*6.0)).rgb * 0.002216;
+gl_FragColor = color;
+}
+</script>
+<script id="down4_bloom-fs" type="x-shader/x-fragment">
+precision mediump float;
+uniform float threshold;
+uniform vec2 texel;
+uniform sampler2D sam1;
+varying vec2 uv;
+vec4 bright_pass(vec4 col) {
+float l = dot(col.xyz, vec3(0.2125, 0.7154, 0.0721));
+l -= threshold;
+if (l < 0.0) { l = 0.0; }
+col.xyz *= l;
+return col;
+}
+void main(void) {
+vec4 color = vec4(0,0,0,1);
+for (int x = -1; x <= 2; x++) {
+for (int y = -1; y <= 2; y++) {
+color.rgb += texture2D(sam1, uv + vec2(texel.x*(float(x)-0.5),texel.y*(float(y)-0.5))).rgb;
+}
+}
+color.rgb *= 0.0625;
+gl_FragColor = bright_pass(color);
+}
+</script>
+<script id="down4-fs" type="x-shader/x-fragment">
+precision mediump float;
+uniform vec2 texel;
+uniform sampler2D sam1;
+varying vec2 uv;
+void main(void) {
+vec4 color = vec4(0,0,0,1);
+for (int x = -1; x <= 2; x++) {
+for (int y = -1; y <= 2; y++) {
+color.rgb += texture2D(sam1, uv + vec2(texel.x*(float(x)-0.5),texel.y*(float(y)-0.5))).rgb;
+}
+}
+color.rgb *= 0.0625;
+gl_FragColor = color;
+}
+</script>
+<script id="bloom-fs" type="x-shader/x-fragment">
+precision mediump float;
+uniform sampler2D sam1;
+uniform sampler2D sam2;
+varying vec2 uv;
+vec3 lerp(vec3 p1, vec3 p2, float a) { return p1 * (1.0 - a) + p2 * a; }
+void main(void) {
+vec3 col_bloom = texture2D(sam2, uv).rgb;
+vec3 col_base = texture2D(sam1, uv).rgb;
+vec3 col_off;
+col_off.r = texture2D(sam1, uv - vec2(-0.001,0.001732)).r;
+col_off.g = texture2D(sam1, uv - vec2(-0.001,-0.001732)).g;
+col_off.b = texture2D(sam1, vec2(uv.x -0.00199, uv.y)).b;
+vec2 position = uv - vec2(0.5);
+float len = pow(length(position) * 1.5, 5.0);
+col_base = lerp(col_base, col_off, len);
+gl_FragColor = vec4(col_base + col_bloom, 1.0);
+}
+</script>
+<script id="quad-fs" type="x-shader/x-fragment">
+precision mediump float;
+uniform sampler2D sam1;
+varying vec2 uv;
+void main(void) {
+gl_FragColor = vec4(0, 0, 0, 1);
+}
+</script>
+<script id="quad-vs" type="x-shader/x-vertex">
+attribute vec3 a_pos;
+attribute vec2 a_tc;
+varying vec2 uv;
+void main(void) {
+gl_Position = vec4(a_pos, 1.0);
+uv = a_tc;
+}
+</script>
+<script id="tmp-fs" type="x-shader/x-fragment">
+precision mediump float;
+uniform sampler2D sam1;
+uniform float alpha;
+varying vec2 tc;
+varying vec3 norm;
+vec2 cube_map(vec3 norm) {
+vec2 at;
+float absx = abs(norm.x);
+float absy = abs(norm.y);
+float absz = abs(norm.z);
+float mul;
+if (absy >= absx && absy >= absz) {
+mul = 1.0 / absy;
+if (norm.y > 0.0) { //Top
+at.x = norm.x*mul*-0.12375 + 0.375;
+at.y = norm.z*mul*0.125 + 0.125;
+} else { //Bottom
+at.x = norm.x*mul*-0.12375 + 0.375;
+at.y = norm.z*mul*-0.125 + 0.625;
+}
+} else if (absx >= absy && absx >= absz) {
+mul = 1.0 / absx;
+if (norm.x > 0.0) { //Side1
+at.x = norm.z*mul*0.125 + 0.125;
+at.y = norm.y*mul*-0.12375 + 0.375;
+} else { //Side2
+at.x = norm.z*mul*-0.125 + 0.625;
+at.y = norm.y*mul*-0.12375 + 0.375;
+}
+} else {
+mul = 1.0 / absz;
+if (norm.z > 0.0) { //Front
+at.x = norm.x*mul*-0.12375 + 0.375;
+at.y = norm.y*mul*-0.12375 + 0.375;
+} else { //Back
+at.x = norm.x*mul*0.125 + 0.875;
+at.y = norm.y*mul*-0.12375 + 0.375;
+}
+}
+return at;
+}
+void main(void) {
+gl_FragColor = vec4(texture2D(sam1, cube_map(norm)).xyz, alpha);
+}
+</script>
+<script id="tmp-vs" type="x-shader/x-vertex">
+attribute vec3 a_pos;
+attribute vec2 a_tc;
+attribute vec3 a_norm;
+uniform mat4 mat_view;
+uniform mat4 mat_proj;
+varying vec2 tc;
+varying vec3 norm;
+void main(void) {
+gl_Position = mat_proj * mat_view * vec4(a_pos, 1.0);
+tc = a_tc;
+norm = a_norm;
+}
+</script>
+<script id="flat-fs" type="x-shader/x-fragment">
+precision mediump float;
+uniform sampler2D sam1;
+uniform float alpha;
+varying vec2 tc;
+uniform vec3 DIFFUSE;
+void main(void) {
+gl_FragColor = texture2D(sam1, tc, -0.65);
+gl_FragColor.xyz *= DIFFUSE;
+gl_FragColor.w *= alpha;
+}
+</script>
+<script id="flat-vs" type="x-shader/x-vertex">
+attribute vec3 a_pos;
+attribute vec2 a_tc;
+attribute vec3 a_norm;
+uniform mat4 mat_view;
+uniform mat4 mat_proj;
+varying vec2 tc;
+void main(void) {
+gl_Position = mat_proj * mat_view * vec4(a_pos, 1.0);
+tc = a_tc;
+vec3 derp = a_norm;
+}
+</script>
+<script id="phong-fs" type="x-shader/x-fragment">
+precision mediump float;
+uniform sampler2D sam1;
+uniform sampler2D sam2;
+uniform float alpha;
+uniform float reflectivity;
+uniform vec3 LIGHT_DIR;
+uniform vec4 OVERLAY_COLOR;
+uniform float OVERLAY_GAIN;
+uniform vec3 DIFFUSE;
+uniform vec3 AMBIENT;
+uniform vec3 FOG_COLOR;
+const vec3 SPECULAR = vec3(0.4, 0.4, 0.55);
+const float SHININESS = 15.0;
+varying vec3 eyed;
+varying vec3 norm;
+varying vec2 tc;
+varying vec3 ref;
+varying float fog;
+vec3 lerp(vec3 p1, vec3 p2, float a) { return p1 * (1.0 - a) + p2 * a; }
+vec2 cube_map(vec3 norm) {
+vec2 at;
+float absx = abs(norm.x);
+float absy = abs(norm.y);
+float absz = abs(norm.z);
+float mul;
+if (absy >= absx && absy >= absz) {
+mul = 1.0 / absy;
+if (norm.y > 0.0) { //Top
+at.x = norm.x*mul*-0.12375 + 0.375;
+at.y = norm.z*mul*0.125 + 0.125;
+} else { //Bottom
+at.x = norm.x*mul*-0.12375 + 0.375;
+at.y = norm.z*mul*-0.125 + 0.625;
+}
+} else if (absx >= absy && absx >= absz) {
+mul = 1.0 / absx;
+if (norm.x > 0.0) { //Side1
+at.x = norm.z*mul*0.125 + 0.125;
+at.y = norm.y*mul*-0.12375 + 0.375;
+} else { //Side2
+at.x = norm.z*mul*-0.125 + 0.625;
+at.y = norm.y*mul*-0.12375 + 0.375;
+}
+} else {
+mul = 1.0 / absz;
+if (norm.z > 0.0) { //Front
+at.x = norm.x*mul*-0.12375 + 0.375;
+at.y = norm.y*mul*-0.12375 + 0.375;
+} else { //Back
+at.x = norm.x*mul*0.125 + 0.875;
+at.y = norm.y*mul*-0.12375 + 0.375;
+}
+}
+return at;
+}
+void main(void) {
+vec3 eyed_n = normalize(eyed);
+vec3 norm_n = normalize(norm);
+float shade = max(dot(norm_n, LIGHT_DIR), 0.0);
+//Ambient
+vec3 Iamb = AMBIENT;
+//Diffuse
+vec3 Idiff = DIFFUSE * shade;
+//Specular
+vec3 refl = -reflect(LIGHT_DIR, norm_n);
+vec3 Ispec = SPECULAR * pow(max(dot(refl, eyed_n), 0.0), SHININESS);
+Ispec += texture2D(sam2, cube_map(ref)).xyz * reflectivity;
+Ispec = clamp(Ispec, 0.0, 1.0) * shade;
+//Color
+vec4 tex = texture2D(sam1, tc);
+vec3 color = tex.xyz * clamp(Iamb + Idiff, 0.0, 1.0) + Ispec;
+//Overlay
+float v = 1.0 - max(dot(norm_n, eyed_n), 0.0);
+v = pow(v, OVERLAY_COLOR.w);
+color = lerp(color, OVERLAY_COLOR.xyz, clamp((v + OVERLAY_GAIN) * 0.8, 0.0, 1.0));
+gl_FragColor = vec4(mix(color, FOG_COLOR, fog), tex.w * alpha);
+}
+</script>
+<script id="phong-vs" type="x-shader/x-vertex">
+attribute vec3 a_pos;
+attribute vec2 a_tc;
+attribute vec3 a_norm;
+uniform mat4 mat_view;
+uniform mat4 mat_view_inv;
+uniform mat4 mat_proj;
+varying vec3 eyed;
+varying vec3 norm;
+varying vec3 ref;
+varying vec2 tc;
+varying float fog;
+uniform float FOG_FADE;
+uniform float FOG_START;
+void main(void) {
+eyed = vec3(mat_view * vec4(a_pos, 1.0));
+gl_Position = mat_proj * vec4(eyed, 1.0);
+eyed = -normalize(eyed);
+tc = a_tc;
+norm = mat3(mat_view) * a_norm;
+ref = reflect(-eyed, norm);
+ref = normalize(vec3(mat_view_inv * vec4(ref, 0.0)));
+fog = (gl_Position.z * FOG_FADE) - FOG_START;
+fog = clamp(fog, 0.0, 1.0);
+}
+</script>
+<script id="vsm_phong-fs" type="x-shader/x-fragment">
+precision mediump float;
+uniform sampler2D sam1;
+uniform sampler2D sam2;
+uniform sampler2D sam3;
+uniform float alpha;
+uniform float reflectivity;
+uniform vec3 LIGHT_DIR;
+uniform vec4 OVERLAY_COLOR;
+uniform float OVERLAY_GAIN;
+uniform vec3 DIFFUSE;
+uniform vec3 AMBIENT;
+uniform vec3 FOG_COLOR;
+const vec3 SPECULAR = vec3(0.4, 0.4, 0.55);
+const float SHININESS = 15.0;
+varying vec3 eyed;
+varying vec3 norm;
+varying vec2 tc;
+varying vec3 ref;
+varying float fog;
+varying vec3 sdat;
+uniform float offset;
+vec3 lerp(vec3 p1, vec3 p2, float a) { return p1 * (1.0 - a) + p2 * a; }
+float linstep(float min, float max, float val) { return clamp((val - min) / (max - min), 0.0, 1.0); }
+float reduce_light_bleeding(float p_max, float amt) { return linstep(amt, 1.0, p_max); }
+float vsm(vec3 pos) {
+//ESM
+float sdat = texture2D(sam3, vec2(pos.x, pos.y)).r;
+float ret = exp(100.0 * (sdat - (pos.z - offset)));
+ret = clamp(ret, 0.0, 1.0);
+return ret;
+}
+vec2 cube_map(vec3 norm) {
+vec2 at;
+float absx = abs(norm.x);
+float absy = abs(norm.y);
+float absz = abs(norm.z);
+float mul;
+if (absy >= absx && absy >= absz) {
+mul = 1.0 / absy;
+if (norm.y > 0.0) { //Top
+at.x = norm.x*mul*-0.12375 + 0.375;
+at.y = norm.z*mul*0.125 + 0.125;
+} else { //Bottom
+at.x = norm.x*mul*-0.12375 + 0.375;
+at.y = norm.z*mul*-0.125 + 0.625;
+}
+} else if (absx >= absy && absx >= absz) {
+mul = 1.0 / absx;
+if (norm.x > 0.0) { //Side1
+at.x = norm.z*mul*0.125 + 0.125;
+at.y = norm.y*mul*-0.12375 + 0.375;
+} else { //Side2
+at.x = norm.z*mul*-0.125 + 0.625;
+at.y = norm.y*mul*-0.12375 + 0.375;
+}
+} else {
+mul = 1.0 / absz;
+if (norm.z > 0.0) { //Front
+at.x = norm.x*mul*-0.12375 + 0.375;
+at.y = norm.y*mul*-0.12375 + 0.375;
+} else { //Back
+at.x = norm.x*mul*0.125 + 0.875;
+at.y = norm.y*mul*-0.12375 + 0.375;
+}
+}
+return at;
+}
+void main(void) {
+vec3 eyed_n = normalize(eyed);
+vec3 norm_n = normalize(norm);
+float shade = max(dot(norm_n, LIGHT_DIR), 0.0);
+shade *= vsm(sdat);
+//Ambient
+vec3 Iamb = AMBIENT;
+//Diffuse
+vec3 Idiff = DIFFUSE * shade;
+//Specular
+vec3 refl = -reflect(LIGHT_DIR, norm_n);
+vec3 Ispec = SPECULAR * pow(max(dot(refl, eyed_n), 0.0), SHININESS);
+Ispec += texture2D(sam2, cube_map(ref)).xyz * reflectivity;
+Ispec = clamp(Ispec, 0.0, 1.0) * shade;
+//Color
+vec4 tex = texture2D(sam1, tc);
+vec3 color = tex.xyz * clamp(Iamb + Idiff, 0.0, 1.0) + Ispec;
+//Overlay
+float v = 1.0 - max(dot(norm_n, eyed_n), 0.0);
+v = pow(v, OVERLAY_COLOR.w);
+color = lerp(color, OVERLAY_COLOR.xyz, clamp((v + OVERLAY_GAIN) * 0.8, 0.0, 1.0));
+gl_FragColor = vec4(mix(color, FOG_COLOR, fog), tex.w * alpha);
+}
+</script>
+<script id="vsm_phong-vs" type="x-shader/x-vertex">
+attribute vec3 a_pos;
+attribute vec2 a_tc;
+attribute vec3 a_norm;
+uniform mat4 mat_view;
+uniform mat4 mat_view_inv;
+uniform mat4 mat_proj;
+uniform mat4 smat;
+varying vec3 eyed;
+varying vec3 norm;
+varying vec3 ref;
+varying vec2 tc;
+varying float fog;
+varying vec3 sdat;
+uniform float FOG_FADE;
+uniform float FOG_START;
+void main(void) {
+eyed = vec3(mat_view * vec4(a_pos, 1.0));
+gl_Position = mat_proj * vec4(eyed, 1.0);
+vec4 ss = smat * vec4(eyed, 1.0);
+ss.xyz /= ss.w;
+sdat.x = (ss.x * 0.5) + 0.5;
+sdat.y = (ss.y * 0.5) + 0.5;
+sdat.z = (ss.z * 0.5) + 0.5;
+eyed = -normalize(eyed);
+tc = a_tc;
+norm = mat3(mat_view) * a_norm;
+ref = reflect(-eyed, norm);
+ref = normalize(vec3(mat_view_inv * vec4(ref, 0.0)));
+fog = (gl_Position.z * FOG_FADE) - FOG_START;
+fog = clamp(fog, 0.0, 1.0);
+}
+</script>
+<script id="shadowmap-fs" type="x-shader/x-fragment">
+precision mediump float;
+varying float depth;
+void main(void) {
+gl_FragColor = vec4(depth, 0.0, 0.0, 1.0);
+}
+</script>
+<script id="shadowmap-vs" type="x-shader/x-vertex">
+attribute vec3 a_pos;
+uniform mat4 mat_view;
+uniform mat4 mat_proj;
+varying float depth;
+void main(void) {
+gl_Position = mat_proj * mat_view * vec4(a_pos, 1.0);
+depth = gl_Position.z / gl_Position.w;
+depth = 0.5 + (depth * 0.5);
+}
+</script>
+<script id="par-fs" type="x-shader/x-fragment">
+precision mediump float;
+uniform sampler2D sam1;
+varying vec4 vColor;
+varying vec2 vTcord;
+void main(void) {
+gl_FragColor = texture2D(sam1, vec2(vTcord.x, vTcord.y)) * vColor;
+}
+</script>
+<script id="par-vs" type="x-shader/x-vertex">
+attribute vec3 a_pos;
+attribute vec3 aVertexSRI;
+attribute vec4 aVertexColor;
+uniform mat4 mat_view;
+uniform mat4 mat_proj;
+uniform float aspect;
+varying vec4 vColor;
+varying vec2 vTcord;
+void main(void) {
+gl_Position = mat_proj * mat_view * vec4(a_pos, 1.0);
+if (aVertexSRI.z == 0.0) {
+gl_Position.x -= aVertexSRI.x * aspect;
+gl_Position.y += aVertexSRI.x;
+vTcord = vec2(0,0);
+} else if (aVertexSRI.z == 1.0) {
+gl_Position.x += aVertexSRI.x * aspect;
+gl_Position.y += aVertexSRI.x;
+vTcord = vec2(1,0);
+} else if (aVertexSRI.z == 2.0) {
+gl_Position.x -= aVertexSRI.x * aspect;
+gl_Position.y -= aVertexSRI.x;
+vTcord = vec2(0,1);
+} else {
+gl_Position.x += aVertexSRI.x * aspect;
+gl_Position.y -= aVertexSRI.x;
+vTcord = vec2(1,1);
+}
+vColor = aVertexColor;
+}
+</script>
+<script>
+(function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+(i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+})(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+ga('create', 'UA-73708068-1', 'auto');
+ga('send', 'pageview');
+</script>
+<script src="chess_server.ip"></script>
+<script async src="//api.adinplay.com/libs/aiptag/pub/BTS/betterthanchess.com/tag.min.js"></script>
+</head>
+<body onLoad="main();" onResize="resize();">
+<h1 class="hidden" style="display: none">Play 3D Chess Online | Chess Game | Chess Online</h1>
+<h2 class="hidden" style="display: none">Play 3D Chess Online</h2>
+<h2 class="hidden" style="display: none">Chess Game</h2>
+<h2 class="hidden" style="display: none">Chess Online</h2>
+<div id="loading" style="color: DarkGray; font-family: Verdana; font-size: 150%; position: fixed; top: 80%; left: 50%; width: 300px; height: 90px; margin-left: -150px; margin-top: -45px; text-align: center">
+Loading...<br><i>Please wait!</i>
+</div>
+<canvas id="canvas" onContextMenu="return false;" style="z-index:-1; position: absolute; top: 0px; left: 0px;"></canvas>
+<div id='betterthanchess-com_300x250'></div>
+<div id="preroll" style="display: none; z-index: 1; width: 960px; height: 540px;"></div>
+<script src="code_min.js?ver=52"></script>
+</body>
+</html>
